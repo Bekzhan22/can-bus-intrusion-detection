@@ -1,0 +1,10 @@
+# datasets are large: download them, don't commit them
+data/car-hacking/
+data/synthetic/
+data/*.npz
+*.zip
+# trained weights
+results/**/model.pt
+__pycache__/
+.ipynb_checkpoints/
+.venv/
