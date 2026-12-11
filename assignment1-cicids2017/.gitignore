@@ -1,0 +1,19 @@
+# data (download separately)
+*.parquet
+*.csv
+*.csv.gz
+*.zip
+data/
+archive/
+MachineLearningCVE/
+# generated artefacts
+artifacts_partA/
+*.npz
+*.joblib
+# course material
+*.pdf
+# python / jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/

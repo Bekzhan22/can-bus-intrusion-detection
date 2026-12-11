@@ -1,0 +1,36 @@
+# DLC Assignment 1: Part A, Leakage-Free Data Engineering & Split Audit (CIC-IDS2017)
+
+Course: Deep Learning in Cybersecurity (Astana IT University, 2026–2027).
+This repository contains **Part A**: data cleaning, a leakage audit, a leak-free 70/15/15 split and train-only preprocessing.
+
+## Dataset
+CIC-IDS2017 (Canadian Institute for Cybersecurity, University of New Brunswick), in the Kaggle **parquet "no-metadata"** release:
+8 files such as `Benign-Monday-no-metadata.parquet`, `DoS-Wednesday-no-metadata.parquet`, … (2,313,810 flows).
+The data is **not** included in this repository. Download it yourself and point `DATA_DIR` at the folder.
+The notebook also reads the original `MachineLearningCVE` CSVs.
+
+## How to run
+```bash
+pip install -r requirements.txt
+jupyter notebook Assignment1_PartA_CICIDS2017.ipynb
+```
+1. Set `DATA_DIR` in the first code cell.
+2. Optionally set `SAMPLE_FRAC` (for example 0.2) for a reproducible fixed-seed subsample on weak hardware.
+3. Run all cells. The processed splits, imputer and scaler, and `feature_decisions.csv` are written to `artifacts_partA/` and reused in Parts B–D.
+
+## Main results
+| | |
+|---|---|
+| Flows / classes | 2,313,810 / 15 (BENIGN 85.5 %) |
+| NaN / ±Inf | 0 / 0 (already cleaned in this release) |
+| Constant / near-constant / duplicated columns | 8 / 4 / 13 |
+| Duplicate rows / label conflicts | 114,808 / 309 |
+| Retained features | 59 |
+| Max single-feature AUC (leakage audit) | 0.85, with 5 features flagged |
+| Split (Train / Val / Test) | 1,540,000 / 332,000 / 327,002, zero group overlap |
+| Class shift (TVD train–val / train–test) | 0.016 / 0.020 |
+| Attack share per split | 15.7 % / 14.5 % / 14.2 % |
+
+## Generative-AI disclosure
+Parts of the notebook code and its markdown explanations were drafted with the help of an AI assistant (Claude, Anthropic).
+I ran the notebook on the dataset myself, checked every reported number, and I can explain every step during the defence.
