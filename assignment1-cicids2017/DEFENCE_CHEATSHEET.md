@@ -1,6 +1,6 @@
 # Assignment 1 — шпаргалка для защиты (CIC-IDS2017)
 
-Как пользоваться: впиши цифры из своих ноутбуков в пропуски `___`. На защите говори фразами из блоков **EN**. Русский текст — чтобы ты сам понимал.
+Как пользоваться: все цифры уже вписаны из твоих запусков. На защите говори фразами из блоков **EN**. Русский текст — чтобы ты сам понимал.
 
 ---
 
@@ -21,10 +21,12 @@
 | MLP: параметров / эпох / время | **57,473 / 20 (лучшая 18) / 347 s** на 803k строк |
 | Самые трудные классы | **Bot** (RF 86 %, MLP 43 %), **PortScan** (RF 95 %, MLP 65 %), **Infiltration** (5 строк в Test) |
 | Топ признаки (RF) | Bwd Packet Length Std/Max/Mean, Packet Length Variance/Std, Avg Packet Size, Fwd IAT Max | Part C |
-| Multi-seed MLP F1 (mean ± std) | `___ ± ___` | Part D, раздел 2 |
-| Multi-seed HGB F1 (mean ± std) | `___ ± ___` | Part D, раздел 2 |
-| Худшая "невиданная" семья атак, recall seen → unseen | `___: ___ → ___` | Part D, 3d |
-| Recall при FPR 0.1% | `___` | Part D, 4e |
+| Multi-seed MLP F1 (mean ± std) | **0.9555 ± 0.0029** (400k строк, ≤ 8 эпох) | Part D, раздел 2 |
+| Multi-seed HGB F1 (mean ± std) | **0.9953 ± 0.0002**, PR-AUC 0.9999 | Part D, раздел 2 |
+| Невиданные семьи атак, recall seen → unseen | **Bot 0.91 → 0.00, DoS 0.998 → 0.01, Brute-Force 0.99 → 0.01, PortScan 1.00 → 0.29, DDoS 1.00 → 0.58, Web 0.98 → 0.86** | Part D, 3d |
+| Сдвиг классов (TVD) / дрейф признаков (median KS) | **train–test 0.020 / 0.022** (max 0.037, Bwd Packets/s) | Part D, 3a–3b |
+| Ансамбль HGB+MLP | F1 **0.9922** | Part D, 4b |
+| Recall при FPR 0.1% | **HGB 99.8 %**, MLP 86.7 % | Part D, 4e |
 
 ---
 
@@ -34,7 +36,7 @@
 > "I used CIC-IDS2017, a network-flow dataset with benign traffic and 14 attack types. In Part A I cleaned the data — removed identifiers like IPs, ports and timestamps, duplicates, constant columns, and replaced infinities — and made a **leak-free split**: inside each capture day the flows are cut into contiguous blocks in time order, 70/15/15, with no random shuffling, and I proved there is zero overlap between splits. The scaler and imputer were fitted on Train only.
 > In Part B I trained baselines for binary detection: a dummy model, logistic regression, a decision tree, random forest and histogram gradient boosting. The threshold was tuned on Validation and Test was used once. Tree models were the strongest: Random Forest reached F1 0.995 and PR-AUC 0.9998 with only 0.09 % false alarms, while logistic regression only got F1 0.58.
 > In Part C I trained a PyTorch MLP with batch norm, dropout, a class-weighted loss and early stopping on validation PR-AUC. It reached F1 0.983 and PR-AUC 0.997: much better than the linear model, slightly below the tree ensembles.
-> In Part D I checked robustness: over 5 seeds the standard deviation is only ___, so the results are stable. I measured distribution shift and found that when an attack family is removed from training, recall drops from ___ to ___. So supervised models detect known attacks well but generalise worse to unseen ones. Finally I analysed errors: most missed attacks are Bot and PortScan: few training examples, and their flows look like small, short benign flows."
+> In Part D I checked robustness: over 5 seeds the standard deviation of F1 is only 0.0002 for gradient boosting and 0.003 for the MLP, so the results are stable. The class mix and benign features drift only a little, but when an attack family is removed from training, recall collapses, for example DoS from 99.8 % to 1 % and Bot from 91 % to 0 %. So supervised models detect known attacks well but generalise worse to unseen ones. Finally I analysed errors: most missed attacks are Bot and PortScan: few training examples, and their flows look like small, short benign flows."
 
 ---
 
@@ -118,23 +120,27 @@ EN: "Binary task, one output: sigmoid gives P(attack). BCEWithLogitsLoss applies
 ### Robustness (Part D)
 
 **Q: Why multiple seeds?**
-EN: "Results depend on random initialisation and data order. One run could be lucky. With 5 seeds I report mean ± standard deviation; the std is ___, so the model ranking is reliable."
+EN: "Results depend on random initialisation and data order. One run could be lucky. With 5 seeds I report mean ± standard deviation: HGB F1 0.9953 ± 0.0002, MLP 0.9555 ± 0.0029. The std is much smaller than the gap between models, so the ranking is reliable."
 
 **Q: What is distribution shift? Did you find it?**
-EN: "Shift means test data differs from training data. I measured three things: class-mix shift with total-variation distance (___), feature drift with the KS test on benign traffic (median KS ___), and the drop from validation to test (___). And the strongest shift is new attack types."
+EN: "Shift means test data differs from training data. I measured three things: the class-mix shift with total-variation distance, 0.02 between train and test; feature drift with the KS test on benign traffic, median 0.022 and no feature above 0.1; and the validation-to-test drop, below 0.01 F1. So normal traffic is stable. The real shift is new attack types: three classes exist only in Train, and unseen families are mostly missed."
 
 **Q: What is the leave-one-family-out experiment?**
 RU: Убираем, например, все DoS из обучения и смотрим, поймает ли модель DoS в тесте. Это имитация zero-day атаки.
-EN: "I remove one attack family from training and validation and test whether the model still flags it. It simulates a zero-day attack. Recall dropped from ___ to ___ for ___, so a supervised IDS mostly recognises known attacks."
+EN: "I remove one attack family from training and validation and test whether the model still flags it. It simulates a zero-day attack. Recall collapses: DoS from 99.8 % to 1 %, brute force from 99 % to 1 %, Bot from 91 % to 0 %, PortScan to 29 %, DDoS to 58 %. Only web attacks stay at 86 %. So a supervised IDS mostly recognises known attacks; for zero-days you need anomaly detection and retraining."
 
 **Q: Which attacks are hardest and why?**
 EN: "Bot and PortScan (and Infiltration, but it has only 5 test flows): very few training examples, and their flows look like normal web traffic — small and short. Large volumetric attacks like DDoS and DoS Hulk are easy."
 
 **Q: What do false positives look like?**
-EN: "Benign flows with unusual volume or timing, for example large transfers or long sessions, that resemble attack statistics."
+EN: "False alarms are benign flows with long gaps between forward packets and PSH flags, unusual timing that resembles slow attacks. Missed attacks are the opposite: tiny, very short flows with no active period and very high packets per second, which look like normal short connections."
 
 **Q: How would you deploy this / reduce false alarms?**
-EN: "Choose the threshold by an alert budget, e.g. FPR 0.1%: then recall is ___. Combine models (the average of MLP and boosting gave F1 ___), retrain regularly, and add anomaly detection for unknown attacks."
+EN: "Choose the threshold by an alert budget. At 0.1 % false alarms gradient boosting still catches 99.8 % of attacks, at 0.01 % it catches 98.5 %. Averaging MLP and boosting gave F1 0.992. Also retrain regularly and add anomaly detection for unknown attacks."
+
+**Q: Why is the MLP in Part D (F1 0.956) weaker than in Part C (0.983)? / Почему MLP в Part D хуже?**
+RU: Чтобы 10 запусков уложились в несколько минут, в Part D каждая MLP учится на 400k строк (а не 803k) и максимум 8 эпох (а не 20). В Part C метрика ещё росла на 18-й эпохе, значит в Part D сеть просто недоучена. Сильнее всего это бьёт по редким классам: Bot пропущен почти весь (99.7 %), PortScan на 60 %. Деревья учат редкие классы быстро, поэтому HGB не пострадал.
+EN: "It is a compute budget choice, not a different model. To fit ten runs in a few minutes, each MLP in Part D uses 400k rows instead of 803k and at most 8 epochs instead of 20. In Part C validation PR-AUC was still improving at epoch 18, so the Part D MLP is under-trained. The rare classes suffer first: it misses almost all Bot and 60 % of PortScan. The point of Part D is the spread across seeds, and that spread is small, 0.003."
 
 **Q: Limitations?**
 EN: "Lab dataset from 2017, synthetic traffic, known labelling issues in CIC-IDS2017, binary task only, rare classes with few samples, and no truly unseen days in Test because every day is split internally."
