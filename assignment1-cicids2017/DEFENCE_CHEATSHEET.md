@@ -128,7 +128,7 @@ RU: Убираем, например, все DoS из обучения и смо
 EN: "I remove one attack family from training and validation and test whether the model still flags it. It simulates a zero-day attack. Recall dropped from ___ to ___ for ___, so a supervised IDS mostly recognises known attacks."
 
 **Q: Which attacks are hardest and why?**
-EN: "___ Bot and PortScan (and Infiltration, but it has only 5 test flows): very few training examples, and their flows look like normal web traffic — small and short. Large volumetric attacks like DDoS and DoS Hulk are easy."
+EN: "Bot and PortScan (and Infiltration, but it has only 5 test flows): very few training examples, and their flows look like normal web traffic — small and short. Large volumetric attacks like DDoS and DoS Hulk are easy."
 
 **Q: What do false positives look like?**
 EN: "Benign flows with unusual volume or timing, for example large transfers or long sessions, that resemble attack statistics."
