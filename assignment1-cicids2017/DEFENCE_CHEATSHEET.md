@@ -11,13 +11,16 @@
 | Строк после очистки/дедупликации | **2,199,002** | Part A |
 | Признаков (features) | **59** | Part A |
 | Train / Val / Test | **1.54M / 332k / 327k** (70/15/15) | Part A |
-| Доля атак в Test | `___ %` | Part B, раздел 1 |
+| Доля атак в Test | **14.18 %** (Train 15.72 %, Val 14.46 %) | Part B, раздел 1 |
 | Классы только в Train | **DoS Slowhttptest, SQL Injection, Heartbleed** | Part A |
-| Logistic Regression: Test F1 / PR-AUC | `___ / ___` | Part B, раздел 4 |
-| Random Forest: Test F1 / PR-AUC | `___ / ___` | Part B |
-| HistGradientBoosting: Test F1 / PR-AUC / FPR | `___ / ___ / ___` | Part B |
-| MLP: Test F1 / PR-AUC / FPR | `___ / ___ / ___` | Part C, раздел 4 |
-| MLP: параметров / эпох / время | `~57k / ___ / ___ s` | Part C |
+| Logistic Regression: Test F1 / PR-AUC / FPR | **0.5804 / 0.3626 / 15.7 %** | Part B, раздел 4 |
+| Decision Tree: Test F1 / PR-AUC / FPR | **0.9945 / 0.9942 / 0.13 %** |
+| Random Forest (лучшая): Test F1 / PR-AUC / FPR | **0.9950 / 0.9998 / 0.086 %** (242 ложных тревоги на 280,643 benign) | Part B |
+| HistGradientBoosting: Test F1 / PR-AUC / FPR | **0.9939 / 0.9994 / 0.14 %** | Part B |
+| MLP: Test F1 / PR-AUC / FPR | **0.9829 / 0.9971 / 0.23 %** (recall 0.980) | Part C, раздел 4 |
+| MLP: параметров / эпох / время | **57,473 / 20 (лучшая 18) / 347 s** на 803k строк |
+| Самые трудные классы | **Bot** (RF 86 %, MLP 43 %), **PortScan** (RF 95 %, MLP 65 %), **Infiltration** (5 строк в Test) |
+| Топ признаки (RF) | Bwd Packet Length Std/Max/Mean, Packet Length Variance/Std, Avg Packet Size, Fwd IAT Max | Part C |
 | Multi-seed MLP F1 (mean ± std) | `___ ± ___` | Part D, раздел 2 |
 | Multi-seed HGB F1 (mean ± std) | `___ ± ___` | Part D, раздел 2 |
 | Худшая "невиданная" семья атак, recall seen → unseen | `___: ___ → ___` | Part D, 3d |
@@ -29,9 +32,9 @@
 
 **EN:**
 > "I used CIC-IDS2017, a network-flow dataset with benign traffic and 14 attack types. In Part A I cleaned the data — removed identifiers like IPs, ports and timestamps, duplicates, constant columns, and replaced infinities — and made a **leak-free split**: inside each capture day the flows are cut into contiguous blocks in time order, 70/15/15, with no random shuffling, and I proved there is zero overlap between splits. The scaler and imputer were fitted on Train only.
-> In Part B I trained baselines for binary detection: a dummy model, logistic regression, a decision tree, random forest and histogram gradient boosting. The threshold was tuned on Validation and Test was used once. Tree models were the strongest, with F1 about ___ and PR-AUC about ___.
-> In Part C I trained a PyTorch MLP with batch norm, dropout, a class-weighted loss and early stopping on validation PR-AUC. It reached F1 ___, which is close to the tree models.
-> In Part D I checked robustness: over 5 seeds the standard deviation is only ___, so the results are stable. I measured distribution shift and found that when an attack family is removed from training, recall drops from ___ to ___. So supervised models detect known attacks well but generalise worse to unseen ones. Finally I analysed errors: most missed attacks are ___ and they look like small, short benign flows."
+> In Part B I trained baselines for binary detection: a dummy model, logistic regression, a decision tree, random forest and histogram gradient boosting. The threshold was tuned on Validation and Test was used once. Tree models were the strongest: Random Forest reached F1 0.995 and PR-AUC 0.9998 with only 0.09 % false alarms, while logistic regression only got F1 0.58.
+> In Part C I trained a PyTorch MLP with batch norm, dropout, a class-weighted loss and early stopping on validation PR-AUC. It reached F1 0.983 and PR-AUC 0.997: much better than the linear model, slightly below the tree ensembles.
+> In Part D I checked robustness: over 5 seeds the standard deviation is only ___, so the results are stable. I measured distribution shift and found that when an attack family is removed from training, recall drops from ___ to ___. So supervised models detect known attacks well but generalise worse to unseen ones. Finally I analysed errors: most missed attacks are Bot and PortScan: few training examples, and their flows look like small, short benign flows."
 
 ---
 
@@ -74,8 +77,19 @@ EN: "On Validation, I picked the threshold that maximises F1, then applied it un
 **Q: How did you handle class imbalance?**
 EN: "class_weight='balanced' for sklearn models and pos_weight in the BCE loss for the MLP, so mistakes on the rare class cost more. Plus threshold tuning."
 
-**Q: Why are trees better than logistic regression?**
-EN: "Attack patterns are non-linear: e.g. 'many tiny packets AND short duration'. Logistic regression draws one straight boundary; trees combine conditions and don't need scaling."
+**Q: Why are trees better than logistic regression? / Почему LR так плохо (F1 0.58)?**
+RU: 1) Граница между атакой и нормой нелинейная. 2) Признаки с огромными выбросами: даже после RobustScaler бывают гигантские значения, у LR коэффициенты получаются почти нулевые, и она почти не использует признаки. Деревьям масштаб не важен, они режут по порогам.
+EN: "Two reasons. First, attack patterns are non-linear, e.g. 'small packets AND short duration'; a linear model draws one straight boundary, trees combine conditions. Second, the features are extremely heavy-tailed: even after robust scaling some values are huge, so logistic regression ends up with tiny coefficients. Trees split on thresholds, so they don't care about scale. A log transform of the features would likely help logistic regression."
+
+**Q: Your trees get 99.5 % F1. Isn't that suspicious? Is there leakage?**
+RU: CIC-IDS2017 известен тем, что атаки в нём легко отделимы (лабораторный трафик, атаки генерировались инструментами). Мы убрали IP/порты/время, дубли и сделали разбиение по блокам времени без пересечений, так что это не утечка. Но реальная сеть сложнее, и Part D показывает падение на невиданных атаках.
+EN: "CIC-IDS2017 is known to be easy: attacks were generated by tools in a lab, so their flow statistics are very distinctive. I removed identifiers and duplicates and split by time blocks with zero overlap, so it is not leakage from the split. But real networks are harder, and Part D shows the drop for unseen attack families."
+
+**Q: Why is Bot / PortScan hard?**
+EN: "Few training examples, only 704 Bot and 885 PortScan rows in Train, and their flows are short and small, like normal traffic. Random Forest still catches 86 % of Bot and 95 % of PortScan; the MLP only 43 % and 65 %."
+
+**Q: Infiltration recall 60 % / 0 %, is that bad?**
+EN: "There are only 5 Infiltration flows in Test and 25 in Train, so this number is not statistically meaningful: one flow changes it by 20 %."
 
 **Q: Random Forest vs Gradient Boosting?**
 RU: RF — много независимых деревьев, голосуют (bagging, уменьшает разброс). Boosting — деревья строятся по очереди, каждое исправляет ошибки предыдущих.
@@ -114,7 +128,7 @@ RU: Убираем, например, все DoS из обучения и смо
 EN: "I remove one attack family from training and validation and test whether the model still flags it. It simulates a zero-day attack. Recall dropped from ___ to ___ for ___, so a supervised IDS mostly recognises known attacks."
 
 **Q: Which attacks are hardest and why?**
-EN: "___ (e.g. Infiltration, Bot, web attacks): very few training examples, and their flows look like normal web traffic — small and short. Large volumetric attacks like DDoS and DoS Hulk are easy."
+EN: "___ Bot and PortScan (and Infiltration, but it has only 5 test flows): very few training examples, and their flows look like normal web traffic — small and short. Large volumetric attacks like DDoS and DoS Hulk are easy."
 
 **Q: What do false positives look like?**
 EN: "Benign flows with unusual volume or timing, for example large transfers or long sessions, that resemble attack statistics."
