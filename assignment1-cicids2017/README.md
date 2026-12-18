@@ -44,4 +44,6 @@ Run after Part A, from the same folder (they read `artifacts_partA/splits.npz`):
 | `Assignment1_PartC_MLP.ipynb` | PyTorch MLP (BatchNorm, Dropout, weighted BCE, early stopping), comparison with Part B | ~2–5 min |
 | `Assignment1_PartD_Robustness.ipynb` | 5-seed mean ± std, class/feature shift, leave-one-attack-family-out, error analysis, operating points | ~8–12 min (`QUICK=True`: ~4 min) |
 
+`Assignment1_Rubric_Extras.ipynb` adds the remaining rubric items (validation-tuned C / depth / learning rate, ms per 1,000 flows, residual MLP with cosine LR and lr/wd tuning, threshold sweep, 3-seed table with baselines, shift stress test, 3 error cases), ~5 min with `QUICK=True`.
+
 `DEFENCE_CHEATSHEET.md` lists the key numbers and likely defence questions.

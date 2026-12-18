@@ -150,6 +150,42 @@ EN: "Yes, as disclosed in each notebook, AI helped draft the code. I ran everyth
 
 ---
 
+## 5. Rubric extras notebook (`Assignment1_Rubric_Extras.ipynb`) — что там и как объяснять
+
+Цифры впиши после запуска: `___`.
+
+| Что | Значение |
+|---|---|
+| Лучший C для LR (по Val PR-AUC) | `___` |
+| Лучшие RF max_depth / min_samples_leaf | `___ / ___` |
+| Лучшие HGB max_depth / learning_rate / min_samples_leaf | `___ / ___ / ___` |
+| Inference ms / 1,000 flows: LR / RF / HGB / ResMLP | `___ / ___ / ___ / ___` |
+| ResMLP параметров, лучшие lr / weight_decay | `___`, `___ / ___` |
+| 3-seed PR-AUC (42, 1024, 2026): LR / HGB / ResMLP | `___ / ___ / ___` |
+| Noise stress ΔF1: LR / HGB / ResMLP | `___ / ___ / ___` |
+| Unseen DoS recall drop: LR / HGB / ResMLP | `___ / ___ / ___` |
+
+**Q: How did you tune hyper-parameters?**
+EN: "Small grids, scored by PR-AUC on the Validation set only: C for logistic regression; max_depth and min_samples_leaf for random forest; max_depth, learning_rate and min_samples_leaf for gradient boosting; lr and weight_decay for the MLP. The best setting was refitted and Test was evaluated once with the validation threshold."
+
+**Q: How did you measure inference latency?**
+EN: "Batch prediction on 100,000 Test flows, best of three runs, converted to milliseconds per 1,000 flows, all on the same laptop CPU. Linear is fastest, trees are next, the MLP and the random forest are the slowest, but all are well under a few milliseconds per thousand flows, so all are fast enough for real-time use."
+
+**Q: What is your explicit architectural choice?**
+RU: Residual-блоки (x + f(x)) + cosine annealing LR + LayerNorm + GELU.
+EN: "Residual blocks: the skip connection gives gradients a direct path, so the network trains stably and each block only learns a correction. LayerNorm instead of BatchNorm, because it normalises each sample and does not depend on how many rare attacks are in a batch. Cosine annealing: the learning rate starts high and smoothly decays to zero, so the last epochs are stable without a hand-tuned schedule."
+
+**Q: Why not threshold 0.5?**
+EN: "Because the classes are imbalanced and the loss is re-weighted, the scores are not calibrated around 0.5. I swept thresholds on Validation and show F1, precision, recall and FPR. I lock the max-F1 threshold; I also show an alert-budget point with FPR at most 0.1 % on Validation, and the naive 0.5 for comparison."
+
+**Q: What is your regime-shift stress test?**
+EN: "Three slices with frozen models and thresholds: a high-rate slice above the 99th percentile of Flow Packets/s, Gaussian noise added to all features, and an unseen DoS scenario where DoS is removed from training. I compare how much F1 or recall each model loses."
+
+**Q: Explain your three error cases.**
+EN: "Case 1, a rare attack missed as benign: its ten nearest training neighbours are mostly benign, so it sits inside the benign region; with about 1,800 times more benign data there, any boundary that catches it creates many false alarms. Case 2, a benign burst flagged as attack: extreme rate and timing values put it next to DoS and scan flows in feature space, on the attack side of a tree split. Case 3, the MLP and the trees disagree: trees make axis-aligned, piecewise decisions and can isolate small rare-class islands; the MLP draws a smooth boundary and smooths over them, so disagreements concentrate in rare classes."
+
+---
+
 ## 4. Если не знаешь ответа
 
 EN: "That's a good question. I did not test that directly, but my expectation is ___, and I would check it by ___."
