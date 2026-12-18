@@ -34,3 +34,14 @@ jupyter notebook Assignment1_PartA_CICIDS2017.ipynb
 ## Generative-AI disclosure
 Parts of the notebook code and its markdown explanations were drafted with the help of an AI assistant (Claude, Anthropic).
 I ran the notebook on the dataset myself, checked every reported number, and I can explain every step during the defence.
+
+## Parts B–D
+Run after Part A, from the same folder (they read `artifacts_partA/splits.npz`):
+
+| Notebook | Content | CPU time |
+|---|---|---|
+| `Assignment1_PartB_Baselines.ipynb` | Dummy, Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting; Val-tuned threshold, Test metrics, per-class recall, feature importance | ~3–6 min |
+| `Assignment1_PartC_MLP.ipynb` | PyTorch MLP (BatchNorm, Dropout, weighted BCE, early stopping), comparison with Part B | ~2–5 min |
+| `Assignment1_PartD_Robustness.ipynb` | 5-seed mean ± std, class/feature shift, leave-one-attack-family-out, error analysis, operating points | ~8–12 min (`QUICK=True`: ~4 min) |
+
+`DEFENCE_CHEATSHEET.md` lists the key numbers and likely defence questions.
