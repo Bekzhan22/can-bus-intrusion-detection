@@ -26,7 +26,7 @@ jupyter notebook Assignment1_PartA_CICIDS2017.ipynb
 | Constant / near-constant / duplicated columns | 8 / 4 / 13 |
 | Duplicate rows / label conflicts | 114,808 / 309 |
 | Retained features | 59 |
-| Max single-feature AUC (leakage audit) | 0.85, with 5 features flagged |
+| Max single-feature AUC (leakage audit, Train rows) | 0.83 (`Fwd IAT Std`), with 5 features flagged |
 | Split (Train / Val / Test) | 1,540,000 / 332,000 / 327,002, zero group overlap |
 | Class shift (TVD train–val / train–test) | 0.016 / 0.020 |
 | Attack share per split | 15.7 % / 14.5 % / 14.2 % |
@@ -47,3 +47,7 @@ Run after Part A, from the same folder (they read `artifacts_partA/splits.npz`):
 `Assignment1_Rubric_Extras.ipynb` adds the remaining rubric items (validation-tuned C / depth / learning rate, ms per 1,000 flows, residual MLP with cosine LR and lr/wd tuning, threshold sweep, 3-seed table with baselines, shift stress test, 3 error cases), ~5 min with `QUICK=True`.
 
 `DEFENCE_CHEATSHEET.md` lists the key numbers and likely defence questions.
+
+## Report
+`Assignment1_Report_Bulgankhan.pdf` is the full report for Parts A–D.
+`Assignment1_Report_Checks.ipynb` contains the extra checks used in it (single-feature audit, operating points, high-rate slice, 3 error cases). It was written and executed by an AI assistant on the saved Part A split.

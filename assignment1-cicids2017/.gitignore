@@ -12,6 +12,7 @@ artifacts_partA/
 *.joblib
 # course material
 *.pdf
+!Assignment1_Report_Bulgankhan.pdf
 # python / jupyter
 __pycache__/
 .ipynb_checkpoints/
