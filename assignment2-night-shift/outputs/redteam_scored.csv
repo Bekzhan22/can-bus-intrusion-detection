@@ -1,0 +1,11 @@
+url,intent,technique,score,alert,fooled
+https://www.novapay-login-verify.com,phishing,clean format + login words,0.0059359064,0,True
+https://www.novapay.com.account-check-qz.com,phishing,brand in subdomain,0.040619582,0,True
+https://www.n0vapay-bank.com,phishing,look-alike digit,0.012875355,0,True
+https://www.novаpay.com,phishing,look-alike Cyrillic letter,0.0012729712,0,True
+https://www.novapay-secure.com/account/verify/session/8f3a91/login,phishing,long path,0.9999999,1,False
+https://library.steppe-university-qz.edu/catalogue,legitimate,subdomain without www,0.9999999,1,True
+http://www.almaty-garden-club-qz.org,legitimate,http instead of https,0.99999845,1,True
+https://qazaq-recipes-blog.com,legitimate,no www,0.9999989,1,True
+https://www.tengri-city-news-qz.com/2026/12/28/winter-schedule-for-city-buses,legitimate,long path,1.0,1,True
+https://www.math-olympiad-2026-qz.com,legitimate,digits in domain,0.65023625,1,True
